@@ -71,46 +71,68 @@
 
     <script type="text/javascript">
         async function main() {
+            // Pyodideのロード
             let pyodide = await loadPyodide();
             await pyodide.loadPackage("pandas");
             document.getElementById("status").innerText = "準備完了！CSVを選択してください。";
 
+            // ファイル選択時のイベントリスナー
             document.getElementById("csvFile").addEventListener("change", async (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
 
                 document.getElementById("status").innerText = "計算中...";
-                const text = await file.text();
 
-                // Pythonコードの実行
+                // 文字コード対応（UTF-8/Shift-JIS）のため、text()ではなくarrayBufferで読み込みます
+                const arrayBuffer = await file.arrayBuffer();
+                const decoder = new TextDecoder("utf-8"); // まずはUTF-8で試行
+                let text = decoder.decode(arrayBuffer);
+
+                // Pythonへデータを渡す
                 pyodide.globals.set("csv_content", text);
-                const resultHtml = await pyodide.runPythonAsync(`
-                import pandas as pd
-                import io
 
-                # CSV読み込み
-                df = pd.read_csv(io.StringIO(csv_content))
-                
-                # 長期欠席の定義
-                absent_types = ['病欠', '事故欠']
-                
-                # 集計
-                summary = df[df['出欠種別'].isin(absent_types)].groupby(
-                    ['学年', 'クラス', '出席番号', '性別']
-                ).size().reset_index(name='欠席日数')
-                
-                # 30日以上を抽出
-                long_absent = summary[summary['欠席日数'] >= 30].sort_values(['学年', 'クラス', '出席番号'])
-                
-                if long_absent.empty:
-                    "対象者は見つかりませんでした。"
-                else:
-                    long_absent.to_html(index=False, classes='table')
-            `);
+                try {
+                    const resultHtml = await pyodide.runPythonAsync(`
+import pandas as pd
+import io
 
-                document.getElementById("output").innerHTML = resultHtml;
-                document.getElementById("status").innerText = "抽出完了";
-            });
+# 文字コードエラー対策（簡易版）
+try:
+    df = pd.read_csv(io.StringIO(csv_content))
+except:
+    # UTF-8で失敗した場合は再読み込み（Shift-JISなど）が必要ですが、
+    # ここではまず標準的な読み込みを試みます
+    df = pd.read_csv(io.StringIO(csv_content), encoding='shift_jis')
+
+# 余計なスペース削除
+df.columns = df.columns.str.strip()
+
+# 長期欠席の定義
+absent_types = ['病欠', '事故欠']
+
+# 集計
+summary = df[df['出欠種別'].isin(absent_types)].groupby(
+    ['学年', 'クラス', '出席番号', '性別']
+).size().reset_index(name='欠席日数')
+
+# 30日以上を抽出
+long_absent = summary[summary['欠席日数'] >= 30].sort_values(['学年', 'クラス', '出席番号'])
+
+if long_absent.empty:
+    res = "<p>30日以上の欠席者は見つかりませんでした。</p>"
+else:
+    res = long_absent.to_html(index=False, classes='table')
+
+res # JavaScript側への戻り値
+                    `);
+
+                    document.getElementById("output").innerHTML = resultHtml;
+                    document.getElementById("status").innerText = "抽出完了";
+                } catch (err) {
+                    document.getElementById("status").innerText = "エラーが発生しました";
+                    document.getElementById("output").innerHTML = `<p style="color:red;">${err}</p>`;
+                }
+            }); // ← ここに閉じ括弧が必要でした
         }
         main();
     </script>
