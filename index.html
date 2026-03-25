@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>長期欠席者抽出ツール</title>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+            background: #f4f7f6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        #status {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>長期欠席者リスト化アプリ (Python/Pandas版)</h1>
+        <p>出欠状況のCSVファイルをアップロードしてください。年間30日以上（病欠・事故欠）の児童を抽出します。</p>
+
+        <input type="file" id="csvFile" accept=".csv">
+        <div id="status">Pythonエンジンを起動中...少々お待ちください</div>
+
+        <div id="output"></div>
+    </div>
+
+    <script type="text/javascript">
+        async function main() {
+            let pyodide = await loadPyodide();
+            await pyodide.loadPackage("pandas");
+            document.getElementById("status").innerText = "準備完了！CSVを選択してください。";
+
+            document.getElementById("csvFile").addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                document.getElementById("status").innerText = "計算中...";
+                const text = await file.text();
+
+                // Pythonコードの実行
+                pyodide.globals.set("csv_content", text);
+                const resultHtml = await pyodide.runPythonAsync(`
+                import pandas as pd
+                import io
+
+                # CSV読み込み
+                df = pd.read_csv(io.StringIO(csv_content))
+                
+                # 長期欠席の定義
+                absent_types = ['病欠', '事故欠']
+                
+                # 集計
+                summary = df[df['出欠種別'].isin(absent_types)].groupby(
+                    ['学年', 'クラス', '出席番号', '性別']
+                ).size().reset_index(name='欠席日数')
+                
+                # 30日以上を抽出
+                long_absent = summary[summary['欠席日数'] >= 30].sort_values(['学年', 'クラス', '出席番号'])
+                
+                if long_absent.empty:
+                    "対象者は見つかりませんでした。"
+                else:
+                    long_absent.to_html(index=False, classes='table')
+            `);
+
+                document.getElementById("output").innerHTML = resultHtml;
+                document.getElementById("status").innerText = "抽出完了";
+            });
+        }
+        main();
+    </script>
+
+</body>
+
+</html>
