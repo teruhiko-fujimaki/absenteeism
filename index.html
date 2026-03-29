@@ -89,6 +89,37 @@
             border-radius: 5px;
             border: 1px solid #e6b0aa;
         }
+
+        .footer-links {
+            margin-top: 35px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .link-btn {
+            background: #ffffff;
+            color: #3498db;
+            border: 2px solid #3498db;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .link-btn:hover {
+            background: #3498db;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+        }
     </style>
 </head>
 
@@ -104,6 +135,12 @@
         </div>
 
         <div id="output" class="table-container"></div>
+        
+        <div class="footer-links">
+            <a href="readme.html" class="link-btn" target="_blank">📄 概要仕様書はこちら</a>
+            <a href="https://docs.google.com/spreadsheets/d/1uYKR2sWG5UtHRgCzwaVA7y9Ubi89NcAKuQz_CTSJfLc/edit?usp=drive_link" class="link-btn" target="_blank">📊 サンプルデータを確認</a>
+            <a href="elementary_attendance_v3.csv" download="sample_attendance_data.csv" class="link-btn">⬇️ サンプルデータをダウンロード</a>
+        </div>
     </div>
 
     <script type="text/javascript">

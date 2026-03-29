@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>概要仕様書 - 長期欠席者抽出ツール</title>
+    <!-- GitHubスタイルのMarkdown CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css">
+    <style>
+        body {
+            box-sizing: border-box;
+            min-width: 200px;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 45px;
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+        }
+        .markdown-body {
+            box-sizing: border-box;
+            min-width: 200px;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 45px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        @media (max-width: 767px) {
+            body { padding: 15px; }
+            .markdown-body { padding: 15px; }
+        }
+        .error {
+            color: #c0392b;
+            background: #f9ebea;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e6b0aa;
+        }
+        .error h3 {
+            margin-top: 0;
+            color: #c0392b;
+        }
+        .error a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .error a:hover {
+            background: #2980b9;
+        }
+    </style>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <article class="markdown-body" id="content">
+        <p>⏳ 概要仕様書 (README.md) を読み込み中...</p>
+    </article>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // README.mdをfetchしてMarkdownをHTMLに変換して表示
+            fetch('README.md')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("HTTP error " + response.status);
+                    }
+                    return response.text();
+                })
+                .then(text => {
+                    document.getElementById('content').innerHTML = marked.parse(text);
+                })
+                .catch(error => {
+                    document.getElementById('content').innerHTML = `
+                        <div class="error">
+                            <h3>⚠️ 読み込みエラー</h3>
+                            <p>README.md ファイルを読み込めませんでした。<br>ローカル環境の <code>file://</code> で開いている場合、ブラウザのセキュリティ制限(CORS)によりファイルが参照できません。</p>
+                            <p>Webサーバー（例: <code>python -m http.server</code>）を起動してアクセスするか、直接 README.md を開いてください。</p>
+                            <p>エラー詳細: <code>${error.message}</code></p>
+                            <a href="README.md" target="_blank">直接 README.md ファイルを開く</a>
+                        </div>
+                    `;
+                });
+        });
+    </script>
+</body>
+</html>
