@@ -128,39 +128,40 @@
 import pandas as pd
 import io
 
-try:
-    # CSV読み込み（BOM付きUTF-8に対応）
-    df = pd.read_csv(io.StringIO(csv_content), encoding='utf_8_sig')
-    
-    # 列名の空白削除
-    df.columns = df.columns.str.strip()
+# CSV読み込み（BOM付きUTF-8に対応）
+df = pd.read_csv(io.StringIO(csv_content), encoding='utf_8_sig')
 
-    # カウント対象の定義
-    absent_types = ['病欠', '事故欠']
-    
-    # 欠席データの抽出と集計（氏名を含める）
-    # groupbyに'氏名'と'性別'を追加して情報を維持する
-    summary = df[df['出欠種別'].isin(absent_types)].groupby(
-        ['学年', 'クラス', '出席番号', '氏名', '性別']
-    ).size().reset_index(name='欠席日数')
-    
-    # 30日以上の児童を抽出
-    long_absent = summary[summary['欠席日数'] >= 30]
-    
-    # 欠席日数が多い順、その次に学年順で並び替え
-    long_absent = long_absent.sort_values(by=['欠席日数', '学年', 'クラス'], ascending=[False, True, True])
-    
-    if long_absent.empty:
-        res = "<div class='error-msg'>該当する長期欠席者は見つかりませんでした。</div>"
-    else:
-        # HTMLテーブルに変換（欠席日数の列にクラスを付与して赤字にする準備）
-        html = long_absent.to_html(index=False, classes='table')
-        # 欠席日数の数値を強調するための簡易置換（CSSで制御）
-        res = html.replace('<td>', '<td>').replace('<th>欠席日数</th>', '<th>欠席日数 (合計)</th>')
-    
-    res
-except Exception as e:
-    f"<div class='error-msg'>解析エラー: {str(e)}<br>CSVの列名（学年, クラス, 出席番号, 氏名, 性別, 出欠種別）を確認してください。</div>"
+# 列名の空白削除
+df.columns = df.columns.str.strip()
+
+# カウント対象の定義
+absent_types = ['病欠', '事故欠']
+
+# 欠席データの抽出と集計
+group_cols = ['学年', 'クラス', '出席番号', '氏名']
+if '児童ID' in df.columns:
+    group_cols.append('児童ID')
+if '性別' in df.columns:
+    group_cols.append('性別')
+
+summary = df[df['出欠種別'].isin(absent_types)].groupby(
+    group_cols
+).size().reset_index(name='欠席日数')
+
+# 30日以上の児童を抽出
+long_absent = summary[summary['欠席日数'] >= 30]
+
+# 欠席日数が多い順、その次に学年順で並び替え
+long_absent = long_absent.sort_values(by=['欠席日数', '学年', 'クラス'], ascending=[False, True, True])
+
+if long_absent.empty:
+    res = "<div class='error-msg'>該当する長期欠席者は見つかりませんでした。</div>"
+else:
+    # HTMLテーブルに変換
+    html = long_absent.to_html(index=False, classes='table')
+    res = html.replace('<th>欠席日数</th>', '<th>欠席日数 (合計)</th>')
+
+res
                 `);
 
                     document.getElementById("output").innerHTML = resultHtml;
@@ -172,6 +173,7 @@ except Exception as e:
             });
         }
         main();
+
     </script>
 
 </body>
