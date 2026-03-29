@@ -59,33 +59,55 @@
 </head>
 <body>
     <article class="markdown-body" id="content">
-        <p>⏳ 概要仕様書 (README.md) を読み込み中...</p>
+        <p>⏳ 概要仕様書を生成中...</p>
     </article>
+
+    <script type="text/markdown" id="md-content">
+# absenteeism
+📋 小学校向け長期欠席者抽出ツール (Attendance Analyzer)
+小学校における児童の出欠データを解析し、**年間30日以上の欠席（不登校傾向）**に該当する児童を素早くリストアップするためのWebツールです。
+
+🌟 開発の背景
+文部科学省の定義では、年間30日以上の欠席がある児童を「不登校」として統計をとります。しかし、大規模校や年度末の忙しい時期に、15万行を超えるような膨大な年間データから対象者を正確に抽出するのは、教職員にとって大きな負担です。
+
+このツールは、ICT支援の現場での経験を活かし、**「誰でも・安全に・一瞬で」**集計作業を終わらせることを目的に開発しました。
+
+🚀 特徴
+サーバーレス解析: アップロードしたデータはブラウザ内（Pyodide/Python）で処理されます。データが外部サーバーに送信されることは一切ありません。校務データの取り扱いも安心です。
+
+高速処理: Pandasライブラリを使用しているため、児童数約750名、年間15万行程度のCSVデータも数秒で解析します。
+
+簡単操作: CSVファイルをドラッグ＆ドロップするだけで、学年・クラス順に整理されたリストを表示します。
+
+🛠 使い方
+
+指定のフォーマット（日付, 学年, クラス, 出席番号, 性別, 出欠種別）のCSVファイルを選択します。
+
+画面上に「30日以上の欠席者」が一覧表示されます。
+
+📊 対応している出欠種別
+本ツールでは、以下の種別のうち「病欠」「事故欠」の合算を欠席日数としてカウントします。
+
+出席 / 病欠 / 事故欠 / 忌引き / 早退 / 遅刻 / 遅刻早退 / 出席停止 / 出席扱い
+
+🛠 技術スタック
+Frontend: HTML5, CSS3, JavaScript
+
+Engine: Pyodide (Python 3.11 in the browser)
+
+Library: Pandas
+
+📝 ライセンス
+MIT License
+
+GitHub
+https://github.com/teruhiko-fujimaki/absenteeism
+    </script>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // README.mdをfetchしてMarkdownをHTMLに変換して表示
-            fetch('README.md')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error("HTTP error " + response.status);
-                    }
-                    return response.text();
-                })
-                .then(text => {
-                    document.getElementById('content').innerHTML = marked.parse(text);
-                })
-                .catch(error => {
-                    document.getElementById('content').innerHTML = `
-                        <div class="error">
-                            <h3>⚠️ 読み込みエラー</h3>
-                            <p>README.md ファイルを読み込めませんでした。<br>ローカル環境の <code>file://</code> で開いている場合、ブラウザのセキュリティ制限(CORS)によりファイルが参照できません。</p>
-                            <p>Webサーバー（例: <code>python -m http.server</code>）を起動してアクセスするか、直接 README.md を開いてください。</p>
-                            <p>エラー詳細: <code>${error.message}</code></p>
-                            <a href="README.md" target="_blank">直接 README.md ファイルを開く</a>
-                        </div>
-                    `;
-                });
+            const text = document.getElementById('md-content').textContent;
+            document.getElementById('content').innerHTML = marked.parse(text);
         });
     </script>
 </body>

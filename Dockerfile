@@ -1,4 +1,3 @@
 FROM nginx:alpine
 COPY . /usr/share/nginx/html
-EXPOSE 80
-ENV PORT=80
+CMD sed -i -e 's/80/'"$PORT"'/g' /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'
